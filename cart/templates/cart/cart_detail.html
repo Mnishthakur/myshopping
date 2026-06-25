@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Shopping Bag - MyShopping{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'shop:product_list' %}">Home</a>
+    <span>/</span>
+    Shopping Bag
+</div>
+
+{% if cart.items.all %}
+<div class="cart-page">
+    <div class="cart-items">
+        <div style="background:#fff; padding:16px 20px; border-bottom:1px solid #eaeaec; margin-bottom:0;">
+            <h2 style="font-size:16px; font-weight:700; color:#282c3f; text-transform:uppercase; letter-spacing:0.5px;">
+                Shopping Bag <span style="font-weight:400; color:#94969f; text-transform:none;">({{ cart.total_items }} items)</span>
+            </h2>
+        </div>
+        {% for item in cart.items.all %}
+        <div class="cart-item">
+            <div class="item-image">
+                {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                {% else %}
+                    <span class="placeholder-icon">&#128722;</span>
+                {% endif %}
+            </div>
+            <div class="item-details">
+                <div class="brand">{{ item.product.category.name }}</div>
+                <div class="name">{{ item.product.name }}</div>
+                <div class="seller">Sold by: MyShopping</div>
+                <div class="price-row">
+                    <span class="price">${{ item.product.price }}</span>
+                </div>
+                <div class="item-actions">
+                    <div class="quantity-control">
+                        <form method="POST" action="{% url 'cart:update_cart' item.product.id %}" style="display:flex; align-items:center;">
+                            {% csrf_token %}
+                            <button type="submit" name="quantity" value="{{ item.quantity|add:-1 }}" {% if item.quantity <= 1 %}disabled{% endif %}>-</button>
+                            <span>{{ item.quantity }}</span>
+                            <button type="submit" name="quantity" value="{{ item.quantity|add:1 }}" {% if item.quantity >= item.product.stock %}disabled{% endif %}>+</button>
+                        </form>
+                    </div>
+                    <a href="{% url 'cart:remove_from_cart' item.product.id %}" class="remove-btn">Remove</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cart-summary">
+        <div class="summary-card">
+            <h3>Price Details</h3>
+            <div class="summary-row">
+                <span class="label">Total MRP</span>
+                <span class="value">${{ cart.total_price }}</span>
+            </div>
+            <div class="summary-row discount">
+                <span class="label">Discount</span>
+                <span class="value">-$0.00</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Shipping Fee</span>
+                <span class="value" style="color:#388e3c;">FREE</span>
+            </div>
+            <div class="summary-total">
+                <span>Total Amount</span>
+                <span>${{ cart.total_price }}</span>
+            </div>
+            <a href="{% url 'checkout:checkout' %}" class="btn btn-primary btn-block place-order-btn">Place Order</a>
+        </div>
+        <div style="margin-top:12px; padding:16px; background:#fff; border-radius:4px;">
+            <p style="font-size:12px; color:#94969f; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; margin-bottom:8px;">Secure & Safe</p>
+            <p style="font-size:13px; color:#535766;">100% authentic products. Easy returns within 30 days.</p>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="icon">&#128722;</div>
+    <h3>Your bag is empty</h3>
+    <p>Add items to it now.</p>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-primary">Shop Now</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Payment - MyShopping{% endblock %}
+
+{% block extra_head %}
+<script src="https://js.stripe.com/v3/"></script>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'shop:product_list' %}">Home</a>
+    <span>/</span>
+    <a href="{% url 'cart:cart_detail' %}">Shopping Bag</a>
+    <span>/</span>
+    Payment
+</div>
+
+<div class="payment-container">
+    <h2>Complete Payment</h2>
+    <div class="order-id">Order #{{ order.id }}</div>
+    <div class="order-total">${{ order.total_amount }}</div>
+
+    <form id="payment-form" style="text-align:left;">
+        <div class="form-group">
+            <label>Card Details</label>
+            <div id="card-element"></div>
+        </div>
+        <div id="card-errors"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="pay-btn">Pay ${{ order.total_amount }}</button>
+    </form>
+</div>
+
+<script>
+const stripe = Stripe('{{ stripe_publishable_key }}');
+const elements = stripe.elements();
+const cardElement = elements.create('card');
+cardElement.mount('#card-element');
+
+const form = document.getElementById('payment-form');
+const payBtn = document.getElementById('pay-btn');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    payBtn.disabled = true;
+    payBtn.textContent = 'Processing...';
+
+    const {error, paymentIntent} = await stripe.confirmCardPayment(
+        '{{ client_secret }}',
+        {payment_method: {card: cardElement}}
+    );
+
+    if (error) {
+        document.getElementById('card-errors').textContent = error.message;
+        payBtn.disabled = false;
+        payBtn.textContent = 'Pay ${{ order.total_amount }}';
+    } else if (paymentIntent.status === 'succeeded') {
+        window.location.href = "{% url 'checkout:order_success' order.id %}";
+    }
+});
+</script>
+{% endblock %}

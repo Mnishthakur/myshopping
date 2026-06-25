@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed - MyShopping{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <div class="checkmark-circle">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+    </div>
+    <h2>Order Placed Successfully!</h2>
+    <p>Thank you for shopping with us. Your order has been confirmed and will be shipped soon.</p>
+    <div class="order-id">Order #{{ order.id }}</div>
+    <p>Total charged: <strong style="color:#ff3f6c; font-size:18px;">${{ order.total_amount }}</strong></p>
+    <div style="margin-top:24px;">
+        <a href="{% url 'checkout:order_history' %}" class="btn btn-primary">View Orders</a>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-secondary" style="margin-left:12px;">Continue Shopping</a>
+    </div>
+</div>
+{% endblock %}

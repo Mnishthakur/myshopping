@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MyShopping{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="top-strip">
+        FREE SHIPPING ON ORDERS OVER $49 | USE CODE: MYSHOP20 FOR 20% OFF
+    </div>
+
+    <header class="header">
+        <div class="header-inner">
+            <a href="{% url 'shop:product_list' %}" class="logo">MY<span>SHOPPING</span></a>
+
+            <div class="nav-links">
+                <div class="dropdown">
+                    <a href="{% url 'shop:product_list' %}">Men</a>
+                    <div class="dropdown-content">
+                        <a href="{% url 'shop:category_detail' 'clothing' %}">Clothing</a>
+                        <a href="{% url 'shop:category_detail' 'electronics' %}">Electronics</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="{% url 'shop:product_list' %}">Women</a>
+                    <div class="dropdown-content">
+                        <a href="{% url 'shop:category_detail' 'clothing' %}">Clothing</a>
+                        <a href="{% url 'shop:category_detail' 'home-garden' %}">Home</a>
+                    </div>
+                </div>
+                <a href="{% url 'shop:category_detail' 'electronics' %}">Electronics</a>
+                <a href="{% url 'shop:category_detail' 'home-garden' %}">Home & Living</a>
+                <a href="{% url 'shop:category_detail' 'books' %}">Books</a>
+            </div>
+
+            <div class="header-right">
+                <div class="header-search">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <form method="GET" action="{% url 'shop:product_list' %}">
+                        <input type="text" name="q" placeholder="Search for products, brands and more" value="{{ query|default:'' }}">
+                    </form>
+                </div>
+
+                {% if user.is_authenticated %}
+                <div class="header-icon dropdown">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span>{{ user.username|truncatechars:8 }}</span>
+                    <div class="dropdown-content">
+                        <a href="{% url 'accounts:profile' %}">My Account</a>
+                        <a href="{% url 'checkout:order_history' %}">My Orders</a>
+                        <form method="POST" action="{% url 'accounts:logout' %}" style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" style="display:block; width:100%; padding:10px 20px; font-size:13px; font-weight:500; color:#282c3f; background:none; border:none; text-align:left; cursor:pointer;">Logout</button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'accounts:login' %}" class="header-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span>Profile</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'cart:cart_detail' %}" class="header-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    <span>Bag</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <div class="footer-top">
+            <div class="footer-col">
+                <h4>Online Shopping</h4>
+                <ul>
+                    <li><a href="#">Men</a></li>
+                    <li><a href="#">Women</a></li>
+                    <li><a href="#">Kids</a></li>
+                    <li><a href="#">Home & Living</a></li>
+                    <li><a href="#">Beauty</a></li>
+                    <li><a href="#">Gift Cards</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Customer Policies</h4>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">T&C</a></li>
+                    <li><a href="#">Terms Of Use</a></li>
+                    <li><a href="#">Track Orders</a></li>
+                    <li><a href="#">Shipping</a></li>
+                    <li><a href="#">Cancellation</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Experience MyShopping App</h4>
+                <ul>
+                    <li><a href="#">App Store</a></li>
+                    <li><a href="#">Google Play</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Keep In Touch</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Youtube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="copyright">© 2026 www.myshopping.com. All rights reserved.</p>
+            <p class="contact">
+                <a href="#">Become a Seller</a>
+                <span>|</span>
+                <a href="#">Advertise with Us</a>
+                <span>|</span>
+                <a href="#">Open Accounts</a>
+            </p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

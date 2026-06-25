@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Register - MyShopping{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-banner">
+        <div class="banner-content">
+            <h2>Join MyShopping</h2>
+            <p>Create an account to enjoy personalized shopping, track orders, and save your favorites.</p>
+        </div>
+    </div>
+    <div class="auth-form-container">
+        <div class="auth-form">
+            <h2>Create Account</h2>
+            <p class="subtitle">Fill in the details below to get started</p>
+            <form method="POST">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {% if field.errors %}<div class="form-errors">{{ field.errors }}</div>{% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+            <p class="switch-text">
+                Already have an account? <a href="{% url 'accounts:login' %}">Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

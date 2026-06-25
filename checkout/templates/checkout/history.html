@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}My Orders - MyShopping{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'shop:product_list' %}">Home</a>
+    <span>/</span>
+    My Orders
+</div>
+
+<h1 style="font-size:18px; font-weight:700; margin-bottom:20px; text-transform:uppercase; letter-spacing:0.5px;">My Orders</h1>
+
+{% if orders %}
+    {% for order in orders %}
+    <div class="order-card">
+        <div class="order-header">
+            <div>
+                <span class="order-id">Order #{{ order.id }}</span>
+                <span style="font-size:12px; color:#94969f; margin-left:12px;">{{ order.created_at|date:"M d, Y" }}</span>
+            </div>
+            <span class="status-badge {{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+        <div class="order-items">
+            {% for item in order.items.all %}
+            <div class="order-item">
+                <span>{{ item.product.name }} x {{ item.quantity }}</span>
+                <span style="font-weight:600;">${{ item.subtotal }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="order-total">
+            <span>Total</span>
+            <span>${{ order.total_amount }}</span>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <div class="icon">&#128230;</div>
+        <h3>No orders yet</h3>
+        <p>You haven't placed any orders. Start shopping now!</p>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-primary">Shop Now</a>
+    </div>
+{% endif %}
+{% endblock %}
